@@ -50,6 +50,11 @@ th { background:#eef2fa; color:var(--blue); }
 .bar { height:10px; background:#e8edf7; border-radius:5px; overflow:hidden; min-width:80px; }
 .bar > div { height:100%; background:var(--orange); }
 
+/* Event banner */
+.event { background:linear-gradient(90deg,var(--blue),#2f6fd6); color:#fff; border-radius:8px; padding:6px 8px; margin:6px 0 8px; text-align:center; }
+.event .ev-name { font-weight:800; font-size:15px; letter-spacing:.3px; text-transform:uppercase; }
+.event .ev-date { font-size:13px; opacity:.95; }
+
 /* Phones */
 @media (max-width: 640px) {
   main { padding:12px 10px; }
@@ -83,6 +88,9 @@ th { background:#eef2fa; color:var(--blue); }
   .qr-card .muted { font-size:18px; }
   .qr-card b { font-size:28px; margin-top:10px; }
   .qr-card .qr { margin:16px 0; }
+  .qr-card .event { padding:12px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .qr-card .event .ev-name { font-size:26px; }
+  .qr-card .event .ev-date { font-size:20px; }
   .qr-card .qr img, .qr-card .qr canvas { width:10cm !important; height:10cm !important; }
   /* Single-card print: only the chosen card */
   body.print-single .qr-card:not(.print-me) { display:none !important; }

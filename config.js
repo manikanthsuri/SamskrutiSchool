@@ -2,6 +2,10 @@
 const SUPABASE_URL = "https://tdfddzezyahgtsoiefbb.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_QrJRdv1TVxYL2j0XeA0rhg_MkZSPTLo";
 
+// Event shown on QR cards and pages
+const EVENT_NAME = "National Mathematics Day – 2K26";
+const EVENT_DATE = "22 Dec 2026";
+
 // Base URL of the rate page (works on GitHub Pages automatically)
 const RATE_URL = new URL("rate.html", location.href).href.split("?")[0];
 
@@ -73,3 +77,10 @@ function makeDemoClient() {
   });
   return { from, auth };
 }
+
+// Fill event name/date into any page elements that ask for it
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".event-name, .ev-name:empty").forEach(e => e.textContent = EVENT_NAME);
+  document.querySelectorAll(".ev-date:empty").forEach(e => e.textContent = "📅 " + EVENT_DATE);
+  document.title = EVENT_NAME + " – " + document.title;
+});

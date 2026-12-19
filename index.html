@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Samskruti School – Project Admin</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 </head>
 <body>
 <header><img src="logo.png" alt="Samskruti School"></header>
@@ -24,7 +24,7 @@
 
   <div id="app" class="hidden">
     <div class="row no-print" style="justify-content:space-between">
-      <h1>Science Expo – Projects</h1>
+      <h1><span class="event-name"></span> – Projects</h1>
       <div class="row">
         <a href="results.html"><button class="alt">View Results</button></a>
         <button class="ghost" onclick="logout()">Logout</button>
@@ -162,6 +162,7 @@ async function loadProjects() {
     div.className = "qr-card";
     div.innerHTML = `
       <img class="logo" src="logo.png" alt="">
+      <div class="event"><div class="ev-name">${esc(EVENT_NAME)}</div><div class="ev-date">📅 ${esc(EVENT_DATE)}</div></div>
       <div class="muted">Scan &amp; rate this project</div>
       <div class="qr"></div>
       <b>#${p.id} · ${esc(p.project_title)}</b>
