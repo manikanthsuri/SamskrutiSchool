@@ -50,6 +50,25 @@ th { background:#eef2fa; color:var(--blue); }
 .bar { height:10px; background:#e8edf7; border-radius:5px; overflow:hidden; min-width:80px; }
 .bar > div { height:100%; background:var(--orange); }
 
+/* Phones */
+@media (max-width: 640px) {
+  main { padding:12px 10px; }
+  h1 { font-size:22px; margin:8px 0; }
+  h2 { font-size:19px; }
+  .card { padding:14px; border-radius:10px; }
+  header img { max-height:60px; }
+  .form-row > div { flex:1 1 100% !important; }
+  .row > a, .row > button { flex:1 1 auto; }
+  .row > a > button { width:100%; }
+  button { padding:12px 14px; }
+  .qr-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .qr-card { padding:8px; font-size:14px; }
+  .qr-card .qr img, .qr-card .qr canvas { width:120px !important; height:120px !important; }
+  th, td { padding:8px 5px; font-size:14px; }
+  .bar { min-width:40px; }
+  input, select, textarea { font-size:16px; } /* stops iPhone zoom on focus */
+}
+
 @media print {
   @page { size:A4; margin:1.5cm; }
   header, .no-print { display:none !important; }

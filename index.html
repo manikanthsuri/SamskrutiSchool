@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Samskruti School – Project Admin</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 </head>
 <body>
 <header><img src="logo.png" alt="Samskruti School"></header>
@@ -33,12 +33,12 @@
 
     <section class="card no-print">
       <h2 id="formTitle">Add a project</h2>
-      <div class="row">
+      <label>Project title *</label><input id="ptitle">
+      <div class="row form-row">
         <div style="flex:2"><label>Student name(s) *</label><input id="sname"></div>
         <div style="flex:1"><label>Roll no</label><input id="roll"></div>
         <div style="flex:1"><label>Class / Section</label><input id="cls"></div>
       </div>
-      <label>Project title *</label><input id="ptitle">
       <button id="saveBtn" onclick="addOne()">Add Project</button>
       <button id="cancelBtn" class="ghost hidden" onclick="cancelEdit()">Cancel</button>
       <div id="addMsg" class="msg"></div>
@@ -47,8 +47,8 @@
     <section class="card no-print">
       <h2>Bulk add (paste from Excel)</h2>
       <p class="muted">One project per line, columns separated by Tab or comma:<br>
-        <code>Student name, Roll no, Class, Project title</code></p>
-      <textarea id="bulk" rows="6" placeholder="Ravi Kumar	12	8-A	Solar Water Heater"></textarea>
+        <code>Project title, Student name, Roll no, Class</code></p>
+      <textarea id="bulk" rows="6" placeholder="Solar Water Heater	Ravi Kumar	12	8-A"></textarea>
       <button onclick="addBulk()">Add All</button>
       <div id="bulkMsg" class="msg"></div>
     </section>
@@ -94,7 +94,7 @@ function editProject(id) {
   cancelBtn.classList.remove("hidden");
   addMsg.textContent = "";
   formTitle.scrollIntoView({ behavior: "smooth" });
-  sname.focus();
+  ptitle.focus();
 }
 function cancelEdit() {
   editingId = null;
@@ -121,7 +121,7 @@ async function addOne() {
 async function addBulk() {
   const rows = bulk.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
     const c = l.split(l.includes("\t") ? "\t" : ",").map(s => s.trim());
-    return { student_name: c[0], roll_no: c[1] || "", class_section: c[2] || "", project_title: c[3] || "" };
+    return { project_title: c[0], student_name: c[1] || "", roll_no: c[2] || "", class_section: c[3] || "" };
   }).filter(r => r.student_name && r.project_title);
   if (!rows.length) return setMsg(bulkMsg, "No valid lines found", false);
   const { error } = await sb.from("projects").insert(rows);
