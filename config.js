@@ -5,6 +5,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_QrJRdv1TVxYL2j0XeA0rhg_MkZSPTLo";
 // Event shown on QR cards and pages
 const EVENT_NAME = "National Mathematics Day – 2K26";
 const EVENT_DATE = "22 Dec 2026";
+// Simple calendar line icon (inherits text colour)
+const CAL_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 // Base URL of the rate page (works on GitHub Pages automatically)
 const RATE_URL = new URL("rate.html", location.href).href.split("?")[0];
@@ -81,6 +83,6 @@ function makeDemoClient() {
 // Fill event name/date into any page elements that ask for it
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".event-name, .ev-name:empty").forEach(e => e.textContent = EVENT_NAME);
-  document.querySelectorAll(".ev-date:empty").forEach(e => e.textContent = "📅 " + EVENT_DATE);
+  document.querySelectorAll(".ev-date:empty").forEach(e => e.innerHTML = CAL_ICON + "<span>" + EVENT_DATE + "</span>");
   document.title = EVENT_NAME + " – " + document.title;
 });

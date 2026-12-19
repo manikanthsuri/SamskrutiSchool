@@ -43,14 +43,40 @@ th { background:#eef2fa; color:var(--blue); }
 
 /* QR print sheet */
 .qr-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
-.qr-card { background:#fff; border:2px dashed #cfd6e4; border-radius:10px; padding:12px; text-align:center; page-break-inside:avoid; }
-.qr-card img.logo { max-width:100%; height:40px; object-fit:contain; }
-.qr-card .qr { display:flex; justify-content:center; margin:8px 0; }
-.qr-card b { color:var(--blue); display:block; }
 .bar { height:10px; background:#e8edf7; border-radius:5px; overflow:hidden; min-width:80px; }
 .bar > div { height:100%; background:var(--orange); }
 
+/* ---------- QR card ---------- */
+.qr-toolbar { justify-content:space-between; align-items:center; gap:10px; margin-bottom:18px;
+  padding-bottom:14px; border-bottom:1px solid #e5e9f2; }
+.qr-toolbar h2 { margin:0; }
+.qr-toolbar button { margin:0; }
+.qr-card { background:#fff; border-radius:16px; overflow:hidden; text-align:center; box-shadow:0 3px 12px rgba(29,79,163,.12);
+  border:2px solid var(--blue); display:flex; flex-direction:column; break-inside:avoid; page-break-inside:avoid; }
+.qc-top { padding:10px 10px 6px; border-bottom:4px solid var(--orange); }
+.qc-top img { height:44px; max-width:100%; object-fit:contain; }
+.qc-event { background:linear-gradient(135deg,var(--blue),#2f6fd6); color:#fff; padding:8px 8px 9px; }
+.qc-event .ev-name { font-weight:800; font-size:14px; letter-spacing:.4px; text-transform:uppercase; line-height:1.25; }
+.qc-event .ev-date { font-size:12px; margin-top:3px; opacity:.95; }
+.qc-body { padding:12px 12px 10px; flex:1; display:flex; flex-direction:column; align-items:center; }
+.qc-scan { background:var(--orange); color:#fff; font-weight:800; font-size:12px; letter-spacing:1.5px; padding:4px 14px; border-radius:20px; }
+.qc-qr { margin:10px 0; padding:8px; border:3px solid var(--blue); border-radius:12px; background:#fff; line-height:0; }
+.qc-qr img, .qc-qr canvas { width:150px !important; height:150px !important; }
+.qc-num { display:inline-block; background:#eef2fa; color:var(--blue); font-weight:800; font-size:12px; padding:2px 10px; border-radius:10px; }
+.qc-title { color:var(--blue); font-weight:800; font-size:17px; line-height:1.25; margin:6px 0 4px; }
+.qc-student { display:inline-block; background:#fff1e6; color:#c2410c; border:1.5px solid #fdba8c; font-weight:700; font-size:15px;
+  padding:3px 12px; border-radius:20px; margin-top:2px; }
+.qc-meta { display:inline-block; background:#e7f6ec; color:#1f7a3a; border:1.5px solid #a6dcb6; font-weight:700; font-size:13px;
+  padding:2px 12px; border-radius:20px; margin-top:6px; }
+.qc-student, .qc-meta, .qc-num { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.qc-foot { background:#fff4ec; color:#a3480f; font-size:12px; font-weight:600; padding:6px; }
+.qc-actions { justify-content:center; gap:6px; padding:8px; border-top:1px solid #eef1f6; }
+.qc-actions button { margin:0; padding:5px 10px; font-size:13px; }
+.qc-top, .qc-event, .qc-scan, .qc-foot { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
 /* Event banner */
+.ev-date { display:inline-flex; align-items:center; justify-content:center; gap:.35em; font-weight:600; }
+.ev-date .ic { width:1.15em; height:1.15em; flex:none; }
 .event { background:linear-gradient(90deg,var(--blue),#2f6fd6); color:#fff; border-radius:8px; padding:6px 8px; margin:6px 0 8px; text-align:center; }
 .event .ev-name { font-weight:800; font-size:15px; letter-spacing:.3px; text-transform:uppercase; }
 .event .ev-date { font-size:13px; opacity:.95; }
@@ -64,35 +90,54 @@ th { background:#eef2fa; color:var(--blue); }
   header img { max-height:60px; }
   .form-row > div { flex:1 1 100% !important; }
   .row > a, .row > button { flex:1 1 auto; }
+  .qr-toolbar > .row { width:100%; } .qr-toolbar > .row > button { flex:1 1 100%; }
   .row > a > button { width:100%; }
   button { padding:12px 14px; }
-  .qr-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-  .qr-card { padding:8px; font-size:14px; }
-  .qr-card .qr img, .qr-card .qr canvas { width:120px !important; height:120px !important; }
+  .qr-grid { grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:10px; }
+  .qc-qr img, .qc-qr canvas { width:115px !important; height:115px !important; }
+  .qc-event .ev-name { font-size:12px; } .qc-title { font-size:15px; }
   th, td { padding:8px 5px; font-size:14px; }
   .bar { min-width:40px; }
   input, select, textarea { font-size:16px; } /* stops iPhone zoom on focus */
 }
 
+/* Print area: built by JS just before printing, hidden on screen */
+#printArea { display:none; }
+
 @media print {
-  @page { size:A4; margin:1.5cm; }
-  header, .no-print { display:none !important; }
-  body { background:#fff; } main { max-width:none; padding:0; }
-  .card { box-shadow:none; padding:0; margin:0; }
-  /* One big QR card per page */
-  .qr-grid { display:block; }
-  .qr-card { width:14cm; margin:1cm auto 0; padding:1cm; font-size:22px; border:3px solid #1d4fa3;
-             break-after:page; page-break-after:always; break-inside:avoid; }
-  .qr-card:last-child { break-after:auto; page-break-after:auto; }
-  .qr-card img.logo { height:80px; }
-  .qr-card .muted { font-size:18px; }
-  .qr-card b { font-size:28px; margin-top:10px; }
-  .qr-card .qr { margin:16px 0; }
-  .qr-card .event { padding:12px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .qr-card .event .ev-name { font-size:26px; }
-  .qr-card .event .ev-date { font-size:20px; }
-  .qr-card .qr img, .qr-card .qr canvas { width:10cm !important; height:10cm !important; }
-  /* Single-card print: only the chosen card */
-  body.print-single .qr-card:not(.print-me) { display:none !important; }
-  body.print-single .qr-card.print-me { break-after:auto; page-break-after:auto; }
+  @page { size:A4; margin:1cm; }
+  body { background:#fff; margin:0; }
+  body.printing > *:not(#printArea) { display:none !important; }
+  body.printing #printArea { display:block; }
+  .print-page { height:27.5cm; display:flex; flex-direction:column; align-items:center; justify-content:center;
+                break-after:page; page-break-after:always; overflow:hidden; }
+  .print-page:last-child { break-after:auto; page-break-after:auto; }
+  .qr-card { box-shadow:none; break-inside:avoid; }
+
+  /* 1 per page: big card, centred */
+  .per-1 .qr-card { width:14.5cm; border-width:4px; border-radius:22px; }
+  .per-1 .qc-top { padding:12px 14px 8px; border-bottom-width:6px; } .per-1 .qc-top img { height:70px; }
+  .per-1 .qc-event { padding:10px; } .per-1 .qc-event .ev-name { font-size:24px; } .per-1 .qc-event .ev-date { font-size:17px; margin-top:3px; }
+  .per-1 .qc-body { padding:14px 16px 12px; }
+  .per-1 .qc-scan { font-size:19px; padding:6px 24px; border-radius:30px; }
+  .per-1 .qc-qr { margin:12px 0; padding:10px; border-width:5px; border-radius:18px; }
+  .per-1 .qc-qr img, .per-1 .qc-qr canvas { width:8.5cm !important; height:8.5cm !important; }
+  .per-1 .qc-num { font-size:15px; padding:3px 14px; }
+  .per-1 .qc-title { font-size:27px; margin:8px 0 5px; } .per-1 .qc-student { font-size:21px; padding:5px 18px; } .per-1 .qc-meta { font-size:17px; padding:4px 16px; margin-top:8px; }
+  .per-1 .qc-foot { font-size:16px; padding:9px; }
+
+  /* 2 per page: two compact cards with a cut line between */
+  .per-2 { justify-content:space-evenly; }
+  .per-2 .cut { width:100%; border-top:2px dashed #9aa5b8; position:relative; height:0; }
+  .per-2 .cut::after { content:"✂"; position:absolute; left:6px; top:-13px; font-size:16px; color:#9aa5b8; background:#fff; padding:0 4px; }
+  .per-2 .qr-card { width:12cm; border-width:3px; border-radius:16px; }
+  .per-2 .qc-top { padding:6px 10px 4px; border-bottom-width:4px; } .per-2 .qc-top img { height:34px; }
+  .per-2 .qc-event { padding:5px; } .per-2 .qc-event .ev-name { font-size:16px; } .per-2 .qc-event .ev-date { font-size:13px; }
+  .per-2 .qc-body { padding:6px 12px 5px; }
+  .per-2 .qc-scan { font-size:13px; padding:3px 16px; }
+  .per-2 .qc-qr { margin:5px 0; padding:6px; border-width:3px; border-radius:12px; }
+  .per-2 .qc-qr img, .per-2 .qc-qr canvas { width:4.9cm !important; height:4.9cm !important; }
+  .per-2 .qc-num { font-size:11px; padding:1px 10px; }
+  .per-2 .qc-title { font-size:17px; margin:3px 0 2px; } .per-2 .qc-student { font-size:14px; padding:2px 12px; } .per-2 .qc-meta { font-size:12px; padding:1px 10px; margin-top:4px; }
+  .per-2 .qc-foot { font-size:12px; padding:5px; }
 }

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Samskruti School – Project Admin</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=10">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=6"></script>
 </head>
 <body>
 <header><img src="logo.png" alt="Samskruti School"></header>
@@ -54,14 +54,18 @@
     </section>
 
     <section class="card">
-      <div class="row no-print" style="justify-content:space-between">
+      <div class="row no-print qr-toolbar">
         <h2>Projects &amp; QR codes (<span id="count">0</span>)</h2>
-        <button onclick="window.print()">🖨️ Print QR codes</button>
+        <div class="row" style="gap:8px">
+          <button onclick="printCards(allCards(), 1)">🖨️ Print all (1 per page)</button>
+          <button class="alt" onclick="printCards(allCards(), 2)">🖨️ Print all (2 per page)</button>
+        </div>
       </div>
       <div id="qrGrid" class="qr-grid"></div>
     </section>
   </div>
 </main>
+<div id="printArea"></div>
 
 <script>
 async function init() {
@@ -139,16 +143,27 @@ async function delProject(id) {
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 
-// Print just one QR card (big, centred on the page)
-function printOne(btn) {
-  const card = btn.closest(".qr-card");
-  card.classList.add("print-me");
-  document.body.classList.add("print-single");
-  window.addEventListener("afterprint", () => {
-    card.classList.remove("print-me");
-    document.body.classList.remove("print-single");
-  }, { once: true });
-  window.print();
+// Printing: copy the cards into page-sized boxes (1 or 2 per A4 page), centred
+function allCards() { return [...qrGrid.querySelectorAll(".qr-card")]; }
+function printCards(cards, perPage) {
+  if (!cards.length) return alert("No projects to print.");
+  printArea.innerHTML = "";
+  for (let i = 0; i < cards.length; i += perPage) {
+    const page = document.createElement("div");
+    page.className = "print-page per-" + perPage;
+    cards.slice(i, i + perPage).forEach((c, k) => {
+      if (k > 0) page.appendChild(Object.assign(document.createElement("div"), { className: "cut" }));
+      const copy = c.cloneNode(true);
+      copy.querySelector(".qc-actions")?.remove();
+      copy.querySelector("canvas")?.remove();          // keep the QR <img>; a cloned canvas is blank
+      copy.querySelectorAll(".qc-qr img").forEach(im => im.style.display = "block");
+      page.appendChild(copy);
+    });
+    printArea.appendChild(page);
+  }
+  document.body.classList.add("printing");
+  window.addEventListener("afterprint", () => { document.body.classList.remove("printing"); printArea.innerHTML = ""; }, { once: true });
+  setTimeout(() => window.print(), 100);
 }
 
 async function loadProjects() {
@@ -160,21 +175,26 @@ async function loadProjects() {
   data.forEach(p => {
     const div = document.createElement("div");
     div.className = "qr-card";
+    const meta = [p.class_section && "Class " + p.class_section, p.roll_no && "Roll " + p.roll_no].filter(Boolean).join(" · ");
     div.innerHTML = `
-      <img class="logo" src="logo.png" alt="">
-      <div class="event"><div class="ev-name">${esc(EVENT_NAME)}</div><div class="ev-date">📅 ${esc(EVENT_DATE)}</div></div>
-      <div class="muted">Scan &amp; rate this project</div>
-      <div class="qr"></div>
-      <b>#${p.id} · ${esc(p.project_title)}</b>
-      <div>${esc(p.student_name)}</div>
-      <div class="muted">${esc([p.class_section, p.roll_no && "Roll " + p.roll_no].filter(Boolean).join(" · "))}</div>
-      <div class="row no-print" style="justify-content:center;gap:6px">
-        <button style="padding:4px 10px;font-size:13px" onclick="printOne(this)">🖨️ Print</button>
-        <button class="ghost" style="padding:4px 10px;font-size:13px" onclick="editProject(${p.id})">✏️ Edit</button>
-        <button class="ghost" style="padding:4px 10px;font-size:13px" onclick="delProject(${p.id})">Delete</button>
+      <div class="qc-top"><img src="logo.png" alt="Samskruti School"></div>
+      <div class="qc-event"><div class="ev-name">${esc(EVENT_NAME)}</div><div class="ev-date">${CAL_ICON}<span>${esc(EVENT_DATE)}</span></div></div>
+      <div class="qc-body">
+        <div class="qc-scan">📱 SCAN TO RATE</div>
+        <div class="qc-qr"></div>
+        <span class="qc-num">PROJECT #${p.id}</span>
+        <div class="qc-title">${esc(p.project_title)}</div>
+        <div class="qc-student">${esc(p.student_name)}</div>
+        ${meta ? `<div class="qc-meta">${esc(meta)}</div>` : ""}
+      </div>
+      <div class="qc-foot">Open your phone camera → scan → rate 1 to 10 ⭐</div>
+      <div class="row qc-actions no-print">
+        <button onclick="printCards([this.closest('.qr-card')], 1)">🖨️ Print</button>
+        <button class="ghost" onclick="editProject(${p.id})">✏️ Edit</button>
+        <button class="ghost" onclick="delProject(${p.id})">Delete</button>
       </div>`;
     qrGrid.appendChild(div);
-    new QRCode(div.querySelector(".qr"), { text: `${RATE_URL}?p=${p.id}`, width: 160, height: 160 });
+    new QRCode(div.querySelector(".qc-qr"), { text: `${RATE_URL}?p=${p.id}`, width: 400, height: 400, correctLevel: QRCode.CorrectLevel.M });
   });
 }
 init();
