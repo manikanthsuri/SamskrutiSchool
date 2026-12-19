@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Samskruti School – Project Admin</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header><img src="logo.png" alt="Samskruti School"></header>
+<main>
+
+  <!-- Login -->
+  <section id="loginBox" class="card" style="max-width:420px;margin:auto">
+    <h2>Admin Login</h2>
+    <label>Email</label><input id="email" type="email">
+    <label>Password</label><input id="pass" type="password">
+    <button onclick="login()">Login</button>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <div id="app" class="hidden">
+    <div class="row no-print" style="justify-content:space-between">
+      <h1>Science Expo – Projects</h1>
+      <div class="row">
+        <a href="results.html"><button class="alt">View Results</button></a>
+        <button class="ghost" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <section class="card no-print">
+      <h2 id="formTitle">Add a project</h2>
+      <div class="row">
+        <div style="flex:2"><label>Student name(s) *</label><input id="sname"></div>
+        <div style="flex:1"><label>Roll no</label><input id="roll"></div>
+        <div style="flex:1"><label>Class / Section</label><input id="cls"></div>
+      </div>
+      <label>Project title *</label><input id="ptitle">
+      <button id="saveBtn" onclick="addOne()">Add Project</button>
+      <button id="cancelBtn" class="ghost hidden" onclick="cancelEdit()">Cancel</button>
+      <div id="addMsg" class="msg"></div>
+    </section>
+
+    <section class="card no-print">
+      <h2>Bulk add (paste from Excel)</h2>
+      <p class="muted">One project per line, columns separated by Tab or comma:<br>
+        <code>Student name, Roll no, Class, Project title</code></p>
+      <textarea id="bulk" rows="6" placeholder="Ravi Kumar	12	8-A	Solar Water Heater"></textarea>
+      <button onclick="addBulk()">Add All</button>
+      <div id="bulkMsg" class="msg"></div>
+    </section>
+
+    <section class="card">
+      <div class="row no-print" style="justify-content:space-between">
+        <h2>Projects &amp; QR codes (<span id="count">0</span>)</h2>
+        <button onclick="window.print()">🖨️ Print QR codes</button>
+      </div>
+      <div id="qrGrid" class="qr-grid"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  show(!!session);
+}
+function show(loggedIn) {
+  loginBox.classList.toggle("hidden", loggedIn);
+  app.classList.toggle("hidden", !loggedIn);
+  if (loggedIn) loadProjects();
+}
+async function login() {
+  const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
+  if (error) return setMsg(loginMsg, error.message, false);
+  show(true);
+}
+async function logout() { await sb.auth.signOut(); show(false); }
+
+function setMsg(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
+
+let editingId = null, projectsById = {};
+
+function editProject(id) {
+  const p = projectsById[id];
+  editingId = id;
+  sname.value = p.student_name; roll.value = p.roll_no || "";
+  cls.value = p.class_section || ""; ptitle.value = p.project_title;
+  formTitle.textContent = `Edit project #${id}`;
+  saveBtn.textContent = "Save Changes";
+  cancelBtn.classList.remove("hidden");
+  addMsg.textContent = "";
+  formTitle.scrollIntoView({ behavior: "smooth" });
+  sname.focus();
+}
+function cancelEdit() {
+  editingId = null;
+  sname.value = roll.value = cls.value = ptitle.value = "";
+  formTitle.textContent = "Add a project";
+  saveBtn.textContent = "Add Project";
+  cancelBtn.classList.add("hidden");
+}
+
+async function addOne() {
+  const row = { student_name: sname.value.trim(), roll_no: roll.value.trim(),
+                class_section: cls.value.trim(), project_title: ptitle.value.trim() };
+  if (!row.student_name || !row.project_title) return setMsg(addMsg, "Name and project title are required", false);
+  const wasEdit = editingId;
+  const { error } = wasEdit
+    ? await sb.from("projects").update(row).eq("id", wasEdit)
+    : await sb.from("projects").insert(row);
+  if (error) return setMsg(addMsg, error.message, false);
+  cancelEdit();
+  setMsg(addMsg, wasEdit ? `Project #${wasEdit} updated ✓ (QR code unchanged)` : "Added ✓", true);
+  loadProjects();
+}
+
+async function addBulk() {
+  const rows = bulk.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const c = l.split(l.includes("\t") ? "\t" : ",").map(s => s.trim());
+    return { student_name: c[0], roll_no: c[1] || "", class_section: c[2] || "", project_title: c[3] || "" };
+  }).filter(r => r.student_name && r.project_title);
+  if (!rows.length) return setMsg(bulkMsg, "No valid lines found", false);
+  const { error } = await sb.from("projects").insert(rows);
+  if (error) return setMsg(bulkMsg, error.message, false);
+  setMsg(bulkMsg, `Added ${rows.length} projects ✓`, true);
+  bulk.value = "";
+  loadProjects();
+}
+
+async function delProject(id) {
+  if (!confirm("Delete this project and ALL its ratings?\n\nIts printed QR code will stop working. To change details, use Edit instead.")) return;
+  await sb.from("projects").delete().eq("id", id);
+  loadProjects();
+}
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+// Print just one QR card (big, centred on the page)
+function printOne(btn) {
+  const card = btn.closest(".qr-card");
+  card.classList.add("print-me");
+  document.body.classList.add("print-single");
+  window.addEventListener("afterprint", () => {
+    card.classList.remove("print-me");
+    document.body.classList.remove("print-single");
+  }, { once: true });
+  window.print();
+}
+
+async function loadProjects() {
+  const { data, error } = await sb.from("projects").select("*").order("id");
+  if (error) return alert(error.message);
+  count.textContent = data.length;
+  qrGrid.innerHTML = "";
+  projectsById = Object.fromEntries(data.map(p => [p.id, p]));
+  data.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "qr-card";
+    div.innerHTML = `
+      <img class="logo" src="logo.png" alt="">
+      <div class="muted">Scan &amp; rate this project</div>
+      <div class="qr"></div>
+      <b>#${p.id} · ${esc(p.project_title)}</b>
+      <div>${esc(p.student_name)}</div>
+      <div class="muted">${esc([p.class_section, p.roll_no && "Roll " + p.roll_no].filter(Boolean).join(" · "))}</div>
+      <div class="row no-print" style="justify-content:center;gap:6px">
+        <button style="padding:4px 10px;font-size:13px" onclick="printOne(this)">🖨️ Print</button>
+        <button class="ghost" style="padding:4px 10px;font-size:13px" onclick="editProject(${p.id})">✏️ Edit</button>
+        <button class="ghost" style="padding:4px 10px;font-size:13px" onclick="delProject(${p.id})">Delete</button>
+      </div>`;
+    qrGrid.appendChild(div);
+    new QRCode(div.querySelector(".qr"), { text: `${RATE_URL}?p=${p.id}`, width: 160, height: 160 });
+  });
+}
+init();
+</script>
+</body>
+</html>

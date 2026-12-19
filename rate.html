@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rate this Project – Samskruti School</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header><img src="logo.png" alt="Samskruti School"></header>
+<main style="max-width:520px">
+  <section class="card" style="text-align:center">
+    <div id="loading">Loading…</div>
+
+    <div id="form" class="hidden">
+      <div class="proj-head">
+        <span class="pill">Project #<span id="pid"></span></span>
+        <h1 id="title"></h1>
+        <div class="who">👩‍🎓 <span id="student"></span></div>
+        <div id="cls" class="muted"></div>
+      </div>
+      <div class="rate-box">
+        <h2>How would you rate this project?</h2>
+        <div class="feedback" id="feedback">
+          <div class="emoji" id="fbEmoji">🤔</div>
+          <div class="fbText" id="fbText">Tap a number below</div>
+        </div>
+        <div class="scale" id="scale"></div>
+        <div class="scale-ends"><span>😕 Needs work</span><span>Excellent 🤩</span></div>
+      </div>
+      <button id="submitBtn" class="alt submit" disabled onclick="submitRating()">Submit Rating</button>
+      <div id="msg" class="msg"></div>
+    </div>
+
+    <div id="done" class="hidden">
+      <div class="done-emoji">🎉</div>
+      <h2>Thank you!</h2>
+      <p id="doneText" style="font-size:18px">Your rating has been recorded.</p>
+      <p class="muted">📷 Scan the QR code at the next project to rate it.</p>
+    </div>
+
+    <div id="error" class="hidden msg err"></div>
+  </section>
+</main>
+
+<script>
+const projectId = Number(new URLSearchParams(location.search).get("p"));
+let deviceId = localStorage.getItem("ss_device");
+if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem("ss_device", deviceId); }
+let chosen = 0;
+
+function showOnly(id) { ["loading","form","done","error"].forEach(x => document.getElementById(x).classList.toggle("hidden", x !== id)); }
+
+async function init() {
+  if (!projectId) { error.textContent = "Invalid QR code."; return showOnly("error"); }
+  if (localStorage.getItem("ss_rated_" + projectId)) {
+    doneText.textContent = `You already rated this project (${localStorage.getItem("ss_rated_" + projectId)}/10).`;
+    return showOnly("done");
+  }
+  const { data, error: e } = await sb.from("projects").select("*").eq("id", projectId).maybeSingle();
+  if (e || !data) { error.textContent = "Project not found."; return showOnly("error"); }
+  pid.textContent = data.id;
+  title.textContent = data.project_title;
+  student.textContent = data.student_name;
+  cls.textContent = data.class_section || "";
+  const LABELS = { 1:["😞","Poor"], 2:["😕","Weak"], 3:["😐","Below average"], 4:["🙂","Fair"], 5:["🙂","Average"],
+                   6:["😊","Good"], 7:["😃","Very good"], 8:["😄","Great"], 9:["🤩","Excellent"], 10:["🏆","Outstanding!"] };
+  for (let i = 1; i <= 10; i++) {
+    const b = document.createElement("button");
+    b.textContent = i;
+    b.style.setProperty("--c", `hsl(${(i - 1) * 13}, 75%, 45%)`);   // red -> green
+    b.onclick = () => {
+      chosen = i;
+      [...scale.children].forEach(x => x.classList.toggle("sel", +x.textContent === i));
+      fbEmoji.textContent = LABELS[i][0];
+      fbText.innerHTML = `<b>${i}/10</b> · ${LABELS[i][1]}`;
+      feedback.classList.remove("pop"); void feedback.offsetWidth; feedback.classList.add("pop");
+      submitBtn.disabled = false;
+      submitBtn.textContent = `Submit ${i}/10`;
+      navigator.vibrate?.(15);
+    };
+    scale.appendChild(b);
+  }
+  showOnly("form");
+}
+
+async function submitRating() {
+  submitBtn.disabled = true;
+  const { error: e } = await sb.from("ratings").insert({ project_id: projectId, rating: chosen, device_id: deviceId });
+  if (e && e.code === "23505") {               // unique violation = already rated
+    localStorage.setItem("ss_rated_" + projectId, "?");
+    doneText.textContent = "You have already rated this project.";
+    return showOnly("done");
+  }
+  if (e) { msg.textContent = "Could not submit, please try again."; msg.className = "msg err"; submitBtn.disabled = false; return; }
+  localStorage.setItem("ss_rated_" + projectId, chosen);
+  doneText.textContent = `You rated this project ${chosen}/10.`;
+  showOnly("done");
+}
+init();
+</script>
+</body>
+</html>

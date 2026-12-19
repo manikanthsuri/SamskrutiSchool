@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results – Samskruti School</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header><img src="logo.png" alt="Samskruti School"></header>
+<main>
+  <div class="row no-print" style="justify-content:space-between">
+    <h1>Project Ratings – Results</h1>
+    <div class="row">
+      <a href="index.html"><button class="ghost">← Admin</button></a>
+      <button onclick="load()">↻ Refresh</button>
+      <button class="alt" onclick="exportCsv()">⬇ Export CSV</button>
+    </div>
+  </div>
+  <div class="row no-print">
+    <label style="margin:0">Min votes to rank:</label>
+    <input id="minVotes" type="number" value="5" min="0" style="width:90px" onchange="render()">
+    <span class="muted">Total ratings: <b id="total">0</b> · Auto-refresh every 30s</span>
+  </div>
+  <section class="card" style="margin-top:12px;overflow-x:auto">
+    <table>
+      <thead><tr><th>Rank</th><th>#</th><th>Project</th><th>Student</th><th>Class</th><th>Votes</th><th>Average</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="8">Loading…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+<script>
+let data = [];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+async function load() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.href = "index.html"; return; }
+  const res = await sb.from("project_results").select("*");
+  if (res.error) return alert(res.error.message);
+  data = res.data;
+  render();
+}
+function render() {
+  const min = +minVotes.value || 0;
+  const sorted = [...data].sort((a, b) =>
+    ((b.votes >= min) - (a.votes >= min)) || (b.avg_rating - a.avg_rating) || (b.votes - a.votes));
+  total.textContent = data.reduce((s, r) => s + r.votes, 0);
+  let rank = 0;
+  rows.innerHTML = sorted.map(r => {
+    const ranked = r.votes >= min && r.votes > 0;
+    if (ranked) rank++;
+    const medal = ranked ? (["🥇","🥈","🥉"][rank - 1] || rank) : "–";
+    return `<tr><td>${medal}</td><td>${r.id}</td><td>${esc(r.project_title)}</td><td>${esc(r.student_name)}</td>
+      <td>${esc(r.class_section)}</td><td>${r.votes}</td><td><b>${Number(r.avg_rating).toFixed(2)}</b></td>
+      <td><div class="bar"><div style="width:${r.avg_rating * 10}%"></div></div></td></tr>`;
+  }).join("") || `<tr><td colspan="8">No projects yet.</td></tr>`;
+}
+function exportCsv() {
+  const head = ["id","project_title","student_name","roll_no","class_section","votes","avg_rating"];
+  const csv = [head.join(",")].concat(data.map(r => head.map(h => `"${String(r[h] ?? "").replace(/"/g,'""')}"`).join(","))).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "samskruti-project-results.csv";
+  a.click();
+}
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

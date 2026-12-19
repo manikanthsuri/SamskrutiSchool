@@ -1,0 +1,71 @@
+:root { --blue:#1d4fa3; --orange:#f26b21; --green:#2e8b3a; --bg:#f5f7fb; --text:#1c2333; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+header { background:#fff; border-bottom:4px solid var(--orange); padding:12px 16px; text-align:center; }
+header img { max-height:80px; max-width:100%; }
+main { max-width:960px; margin:0 auto; padding:20px 16px; }
+h1,h2 { color:var(--blue); }
+.card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,.06); margin-bottom:20px; }
+label { display:block; font-weight:600; margin:10px 0 4px; }
+input, select, textarea { width:100%; padding:10px; border:1px solid #cfd6e4; border-radius:8px; font-size:16px; }
+button { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:16px; cursor:pointer; margin-top:12px; }
+button.alt { background:var(--orange); }
+button.ghost { background:#e8edf7; color:var(--blue); }
+button:disabled { opacity:.5; cursor:default; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:10px 8px; border-bottom:1px solid #e5e9f2; text-align:left; }
+th { background:#eef2fa; color:var(--blue); }
+.muted { color:#6b7487; font-size:14px; }
+.msg { margin-top:10px; font-weight:600; }
+.msg.ok { color:var(--green); } .msg.err { color:#c0392b; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.hidden { display:none !important; }
+
+/* Rating page */
+.proj-head { padding-bottom:16px; border-bottom:1px dashed #dfe5f0; }
+.proj-head h1 { margin:10px 0 6px; font-size:28px; line-height:1.2; }
+.proj-head .who { font-size:18px; font-weight:600; }
+.pill { display:inline-block; background:#eef2fa; color:var(--blue); font-weight:700; font-size:13px; padding:4px 12px; border-radius:20px; }
+.rate-box h2 { margin:18px 0 8px; font-size:21px; }
+.feedback { min-height:92px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.feedback .emoji { font-size:52px; line-height:1.1; }
+.feedback .fbText { font-size:18px; color:#4a5468; margin-top:4px; }
+.feedback.pop .emoji { animation:pop .3s ease; }
+@keyframes pop { 0%{transform:scale(.6)} 70%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.scale { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:12px 0 6px; }
+.scale button { margin:0; padding:0; aspect-ratio:1; font-size:24px; font-weight:800; border-radius:14px;
+  background:#fff; color:var(--c); border:3px solid var(--c); transition:transform .12s, box-shadow .12s; }
+.scale button:active { transform:scale(.92); }
+.scale button.sel { background:var(--c); color:#fff; transform:scale(1.08); box-shadow:0 6px 14px rgba(0,0,0,.2); }
+.scale-ends { display:flex; justify-content:space-between; font-size:13px; color:#6b7487; }
+.submit { width:100%; font-size:20px; padding:16px; margin-top:22px; border-radius:12px; font-weight:700; }
+.done-emoji { font-size:72px; animation:pop .5s ease; }
+
+/* QR print sheet */
+.qr-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+.qr-card { background:#fff; border:2px dashed #cfd6e4; border-radius:10px; padding:12px; text-align:center; page-break-inside:avoid; }
+.qr-card img.logo { max-width:100%; height:40px; object-fit:contain; }
+.qr-card .qr { display:flex; justify-content:center; margin:8px 0; }
+.qr-card b { color:var(--blue); display:block; }
+.bar { height:10px; background:#e8edf7; border-radius:5px; overflow:hidden; min-width:80px; }
+.bar > div { height:100%; background:var(--orange); }
+
+@media print {
+  @page { size:A4; margin:1.5cm; }
+  header, .no-print { display:none !important; }
+  body { background:#fff; } main { max-width:none; padding:0; }
+  .card { box-shadow:none; padding:0; margin:0; }
+  /* One big QR card per page */
+  .qr-grid { display:block; }
+  .qr-card { width:14cm; margin:1cm auto 0; padding:1cm; font-size:22px; border:3px solid #1d4fa3;
+             break-after:page; page-break-after:always; break-inside:avoid; }
+  .qr-card:last-child { break-after:auto; page-break-after:auto; }
+  .qr-card img.logo { height:80px; }
+  .qr-card .muted { font-size:18px; }
+  .qr-card b { font-size:28px; margin-top:10px; }
+  .qr-card .qr { margin:16px 0; }
+  .qr-card .qr img, .qr-card .qr canvas { width:10cm !important; height:10cm !important; }
+  /* Single-card print: only the chosen card */
+  body.print-single .qr-card:not(.print-me) { display:none !important; }
+  body.print-single .qr-card.print-me { break-after:auto; page-break-after:auto; }
+}
