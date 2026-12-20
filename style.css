@@ -105,13 +105,14 @@ th { background:#eef2fa; color:var(--blue); }
 #printArea { display:none; }
 
 @media print {
-  @page { size:A4; margin:1cm; }
+  /* margin:0 stops browsers printing their own header/footer (title, URL, date, page no.) */
+  @page { size:A4; margin:0; }
   body { background:#fff; margin:0; }
   /* Only the prepared print copy is printed, on every device */
   body:has(#printArea:not(:empty)) > *:not(#printArea) { display:none !important; }
-  #printArea { display:block !important; width:19cm; margin:0 auto; }
+  #printArea { display:block !important; width:21cm; margin:0 auto; }
   html, body { width:auto !important; min-width:0 !important; }
-  .print-page { width:19cm; height:27.4cm; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  .print-page { width:21cm; height:29.6cm; margin:0 auto; padding:1cm; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center;
                 break-after:page; page-break-after:always; overflow:hidden; }
   .print-page:last-child { break-after:auto; page-break-after:auto; }
   .qr-card { box-shadow:none; break-inside:avoid; }
