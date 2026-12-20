@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Samskruti School – Project Admin</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="config.js?v=6"></script>
@@ -161,9 +161,11 @@ function printCards(cards, perPage) {
     });
     printArea.appendChild(page);
   }
-  document.body.classList.add("printing");
-  window.addEventListener("afterprint", () => { document.body.classList.remove("printing"); printArea.innerHTML = ""; }, { once: true });
-  setTimeout(() => window.print(), 100);
+  // Keep the print copy in place (phones report "print finished" too early);
+  // it is replaced the next time a Print button is pressed.
+  const imgs = [...printArea.querySelectorAll("img")];
+  Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })))
+    .then(() => setTimeout(() => window.print(), 200));
 }
 
 async function loadProjects() {
